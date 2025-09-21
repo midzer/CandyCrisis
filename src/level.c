@@ -134,9 +134,10 @@ void GameStartMenu( void )
 	SDL_Rect        backdropSDLRect = { 0, 0, 640, 480 };
 	SDL_Rect        destSDLRect;
 	MRect           drawRect[4], chunkRect, tempRect;
-	int             blob, count, oldGlow, splat, chunkType, selected;
+	int             blob, count, oldGlow, splat, chunkType, selected, keyboardSelected, keyboardActivated;
 	int             skip;
 	MPoint          mouse;
+	MPoint          previousMouse;
 	MPoint          dPoint;
 	unsigned int    black;
 	int             combo[2], comboBright[2], missBright[2];
@@ -163,7 +164,10 @@ redo:
 		
 	skip = 1;
 	selected = -1;
+	keyboardSelected = 0;
+	keyboardActivated = false;
 	mouse.h = mouse.v = 0;
+	previousMouse.h = previousMouse.v = 0;
 	
 	if( finished ) return;
 	
@@ -260,11 +264,48 @@ redo:
 
     shouldAddBlob = 5;
 	startMenuTime = MTickCount( );
-	while( ( selected == -1 || !SDLU_Button() ) && !finished )
+
+	SDLU_StartWatchingTyping();
+	while( ((selected == -1) || (!SDLU_Button() && !keyboardActivated)) && !finished )
 	{	
 		startMenuTime += skip;
 
         UpdateSound();
+
+		static bool keyHandled = false;
+		SDL_Keycode key;
+		if (!keyHandled && SDLU_CheckSDLTyping(&key))
+		{
+			switch (key)
+			{
+				case SDLK_UP:
+				case SDLK_S:
+					keyboardSelected--;
+					if (keyboardSelected < 0) 
+						keyboardSelected = kTitleItems - 1;
+					break;
+
+				case SDLK_DOWN:
+				case SDLK_X:
+					keyboardSelected++;
+					if (keyboardSelected >= kTitleItems) 
+						keyboardSelected = 0;
+					break;
+
+				case SDLK_RETURN:
+					keyboardActivated = true;
+					break;
+
+				case SDLK_ESCAPE:
+					finished = true;
+					break;
+			}
+			keyHandled = true;
+		}
+		else if (!SDLU_CheckSDLTyping(&key))
+		{
+			keyHandled = false;
+		}
         
 		// Add a new falling blob
         --shouldAddBlob;
@@ -453,17 +494,23 @@ redo:
 		}
 				
 		SDLU_ReleaseSurface( gameStartDrawSurface );		
-		
+
 		// Find mouse coords
 		
-		selected = -1;			
-		for( count=0; count<kTitleItems; count++ )
-		{
-			if( MPointInMRect( mouse, &titleItems[count].rect ) )
+		if (mouse.h != previousMouse.h || mouse.v != previousMouse.v)
+		{		
+			for( count=0; count<kTitleItems; count++ )
 			{
-				selected = count;
-				break;
+				if( MPointInMRect( mouse, &titleItems[count].rect ) )
+				{
+					selected = keyboardSelected = count;
+					break;
+				}
 			}
+			previousMouse = mouse;
+		}
+		else {
+			selected = keyboardSelected;
 		}
 
         if (secretCreditsItem)
@@ -546,6 +593,8 @@ redo:
 			}
 		}
 	}
+
+	SDLU_StopWatchingTyping();
 
 	DoFullRepaint = NoPaint;
 
