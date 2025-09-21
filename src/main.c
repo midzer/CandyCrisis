@@ -308,7 +308,7 @@ MBoolean     needsRefresh = false;
 
 static char  candyCrisisResources[512];
 
-MBoolean fullscreen = true;
+MBoolean fullscreen = false;
 MBoolean widescreen = true;
 MBoolean crispUpscaling = false;
 

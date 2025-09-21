@@ -1,0 +1,18 @@
+[
+    "main",
+    "SDLU_Present",
+    "SDL_SYS_DelayNS",
+    "WaitForRelease",
+    "QuickFadeIn",
+    "QuickFadeOut",
+    "BeginRound",
+    "HandleDialog",
+    "AutoControl",
+    "Lose",
+    "Win",
+    "ShowGameOverScreen",
+    "SDL_RenderPresent",
+    "GLES2_RenderPresent",
+    "Emscripten_GLES_SwapWindow",
+    "dynCall_v"
+]

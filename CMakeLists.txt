@@ -59,7 +59,7 @@ if(NOT DEFINED SDL3_DIR)
 endif()
 
 if(NOT BUILD_SDL_FROM_SOURCE)
-	find_package(SDL3 CONFIG REQUIRED)
+	find_package(SDL3 CONFIG)
 	message("Found pre-built SDL3")
 else()
 	if(NOT DEFINED SDL3_DIR)
@@ -169,6 +169,11 @@ if(NOT MSVC)
 		-Werror=return-type
 		-Wstrict-aliasing=2
 		-Wno-multichar
+		-sUSE_SDL=3
+		-O3
+		-flto
+		-fno-rtti
+		-fno-exceptions
 	)
 
 	# Sanitizers in debug mode (Linux only)
@@ -217,7 +222,7 @@ if(NOT APPLE AND NOT WIN32)
 endif()
 
 if(NOT SDL_STATIC)
-	target_link_libraries(${GAME_TARGET} PRIVATE SDL3::SDL3)
+#	target_link_libraries(${GAME_TARGET} PRIVATE SDL3::SDL3)
 else()
 	target_link_libraries(${GAME_TARGET} PRIVATE SDL3::SDL3-static)
 endif()
